@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Booking – Eventora</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet"/>
+  <style>
+    body { background: #eeeaf8; }
+
+    /* TABS */
+    .bk-tabs{display:flex;gap:6px;background:#fff;border:1px solid #e5dff5;border-radius:14px;padding:5px;margin-bottom:20px}
+    .bk-tab{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:11px;border:none;border-radius:10px;background:transparent;color:#7a6fa0;font-size:14px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s}
+    .bk-tab.active{background:#4b2d8f;color:#fff;box-shadow:0 4px 14px rgba(75,45,143,.3)}
+
+    /* TYPE GRID */
+    .type-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:8px}
+    .type-card{background:#fff;border:1.5px solid #e5dff5;border-radius:14px;padding:14px 6px;text-align:center;cursor:pointer;transition:all .2s}
+    .type-card:hover{border-color:#4b2d8f;transform:translateY(-3px);box-shadow:0 6px 18px rgba(75,45,143,.14)}
+    .type-emoji{font-size:28px;margin-bottom:7px}
+    .type-name{font-size:11px;font-weight:600;color:#1a1030}
+
+    /* ===== STEP SHELL ===== */
+    .step-shell { background: #eeeaf8; min-height: 100vh; }
+
+    /* TOP BAR */
+    .step-topbar {
+      display:flex; align-items:center; justify-content:space-between;
+      padding: 10px 16px 14px; background: transparent;
+    }
+    .step-back-btn {
+      width:36px;height:36px;border-radius:50%;background:#fff;
+      border:none;cursor:pointer;font-size:18px;display:flex;align-items:center;
+      justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.08);
+    }
+    .step-title-row { display:flex;align-items:center;gap:8px; }
+    .step-title-row .emoji { font-size:22px; }
+    .step-title-row h1 { font-size:18px;font-weight:700;color:#1a1030;font-family:'Playfair Display',serif; }
+    .step-badge {
+      background:#fff; border:1.5px solid #e5dff5; border-radius:20px;
+      padding:5px 14px; font-size:12px; font-weight:700; color:#4b2d8f;
+    }
+
+    /* PROGRESS BAR */
+    .progress-bar {
+      display:flex; align-items:flex-start; padding: 0 16px 18px;
+      position:relative;
+    }
+    .pb-item {
+      flex:1; display:flex; flex-direction:column; align-items:center;
+      position:relative; z-index:1;
+    }
+    .pb-item:not(:last-child)::after {
+      content:''; position:absolute; top:17px; left:50%; width:100%;
+      height:2px; background:#d4c8f0; z-index:0;
+    }
+    .pb-item.done:not(:last-child)::after { background:#4b2d8f; }
+    .pb-dot {
+      width:34px;height:34px;border-radius:50%;border:2px solid #d4c8f0;
+      background:#fff;display:flex;align-items:center;justify-content:center;
+      font-size:12px;font-weight:700;color:#b0a8cc;position:relative;z-index:1;transition:all .3s;
+    }
+    .pb-item.active .pb-dot { border-color:#4b2d8f;background:#fff;color:#4b2d8f;box-shadow:0 0 0 4px rgba(75,45,143,.15); }
+    .pb-item.done .pb-dot { border-color:#4b2d8f;background:#4b2d8f;color:#fff; }
+    .pb-lbl { font-size:9px;color:#b0a8cc;margin-top:5px;font-weight:500;text-align:center; }
+    .pb-item.active .pb-lbl { color:#4b2d8f;font-weight:700; }
+    .pb-item.done .pb-lbl { color:#4b2d8f; }
+
+    /* STEP CONTENT CARD */
+    .step-card { background:#eeeaf8; padding:0 16px; }
+
+    /* SECTION TITLE ROW */
+    .step-section-title {
+      display:flex;align-items:center;gap:10px;margin-bottom:18px;
+    }
+    .sst-icon {
+      width:42px;height:42px;background:#e2daf5;border-radius:12px;
+      display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;
+    }
+    .sst-text { font-size:18px;font-weight:700;color:#1a1030;font-family:'Playfair Display',serif; }
+
+    /* ===== STEP 1: LOCATION ===== */
+    .gps-btn {
+      display:flex;align-items:center;gap:14px;background:#fff;
+      border:1.5px solid #e5dff5;border-radius:16px;padding:16px;
+      cursor:pointer;margin-bottom:22px;transition:border-color .2s;width:100%;text-align:left;
+    }
+    .gps-btn:hover { border-color:#4b2d8f; }
+    .gps-icon {
+      width:40px;height:40px;background:#e2daf5;border-radius:50%;
+      display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;
+    }
+    .gps-texts .t1 { font-size:14px;font-weight:700;color:#1a1030; }
+    .gps-texts .t2 { font-size:11px;color:#7a6fa0;margin-top:2px; }
+    .gps-arrow { margin-left:auto;font-size:16px;color:#b0a8cc; }
+    .city-section-lbl { font-size:13px;font-weight:700;color:#4b2d8f;margin-bottom:12px; }
+    .city-chips { display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px; }
+    .city-chip {
+      padding:10px 18px;background:#fff;border:1.5px solid #e5dff5;
+      border-radius:30px;font-size:13px;font-weight:600;color:#1a1030;
+      cursor:pointer;transition:all .2s;
+    }
+    .city-chip:hover { border-color:#4b2d8f;background:#f3eefb; }
+    .city-chip.selected { background:#4b2d8f;color:#fff;border-color:#4b2d8f; }
+    .city-search {
+      display:flex;align-items:center;gap:10px;background:#fff;
+      border:1.5px solid #e5dff5;border-radius:30px;padding:12px 18px;
+    }
+    .city-search input {
+      flex:1;border:none;outline:none;font-size:14px;font-family:'DM Sans',sans-serif;
+      color:#1a1030;background:transparent;
+    }
+    .city-search input::placeholder { color:#b0a8cc; }
+
+    /* ===== STEP 2: DATE CALENDAR ===== */
+    .cal-wrap {
+      background:#fff;border-radius:20px;overflow:hidden;margin-bottom:20px;
+      box-shadow:0 2px 12px rgba(75,45,143,.08);
+    }
+    .cal-header {
+      background:#4b2d8f;padding:16px 20px;display:flex;
+      align-items:center;justify-content:space-between;
+    }
+    .cal-nav-btn {
+      width:34px;height:34px;background:rgba(255,255,255,.2);border:none;
+      border-radius:50%;color:#fff;font-size:16px;cursor:pointer;display:flex;
+      align-items:center;justify-content:center;
+    }
+    .cal-nav-btn:hover { background:rgba(255,255,255,.3); }
+    .cal-month-title { font-size:18px;font-weight:700;color:#fff;font-family:'Playfair Display',serif; }
+    .cal-grid { padding:14px 16px 16px; }
+    .cal-dow {
+      display:grid;grid-template-columns:40px repeat(7,1fr);
+      margin-bottom:4px;
+    }
+    .cal-dow span { font-size:11px;font-weight:600;color:#b0a8cc;text-align:center;padding:4px 0; }
+    .cal-row { display:grid;grid-template-columns:40px repeat(7,1fr);margin-bottom:2px; }
+    .cal-wk { font-size:9px;font-weight:600;color:#c8bde8;display:flex;align-items:center;justify-content:center; }
+    .cal-day {
+      width:34px;height:34px;border-radius:50%;display:flex;align-items:center;
+      justify-content:center;font-size:13px;font-weight:500;color:#1a1030;
+      cursor:pointer;margin:2px auto;transition:all .2s;
+    }
+    .cal-day:hover:not(.past):not(.booked) { background:#f0ebfa; }
+    .cal-day.past { color:#d4c8f0;text-decoration:line-through;cursor:default; }
+    .cal-day.booked { color:#e57373;text-decoration:line-through;cursor:default;background:#fff5f5;border-radius:50%; }
+    .cal-day.today { border:2px solid #4b2d8f;color:#4b2d8f;font-weight:700; }
+    .cal-day.selected { background:#4b2d8f;color:#fff;box-shadow:0 2px 8px rgba(75,45,143,.3); }
+    .cal-legend { display:flex;gap:16px;justify-content:center;padding:10px 0 4px;border-top:1px solid #f0ebfa; }
+    .cal-leg-item { display:flex;align-items:center;gap:5px;font-size:10px;color:#7a6fa0; }
+    .leg-dot { width:10px;height:10px;border-radius:50%; }
+    .quick-select-lbl { font-size:13px;font-weight:700;color:#4b2d8f;margin-bottom:10px; }
+    .quick-chips { display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px; }
+    .quick-chip {
+      padding:8px 16px;background:#fff;border:1.5px solid #e5dff5;
+      border-radius:30px;font-size:12px;font-weight:600;color:#4b2d8f;cursor:pointer;transition:all .2s;
+    }
+    .quick-chip:hover { background:#4b2d8f;color:#fff;border-color:#4b2d8f; }
+
+    /* ===== STEP 3: VENUE ===== */
+    .venue-summary-bar {
+      display:flex;align-items:center;gap:12px;background:#fff;
+      border:1.5px solid #e5dff5;border-radius:14px;padding:14px;margin-bottom:18px;
+    }
+    .venue-count-lbl { font-size:13px;font-weight:700;color:#1a1030;margin-bottom:14px; }
+    .venue-list { display:flex;flex-direction:column;gap:10px;margin-bottom:16px; }
+    .venue-row {
+      display:flex;align-items:center;gap:12px;background:#fff;
+      border:1.5px solid #e5dff5;border-radius:14px;padding:14px;
+      cursor:pointer;transition:all .2s;
+    }
+    .venue-row:hover { border-color:#4b2d8f;box-shadow:0 4px 14px rgba(75,45,143,.1); }
+    .venue-row.selected { border-color:#4b2d8f;background:#f7f4ff; }
+    .venue-thumb {
+      width:50px;height:50px;background:#e2daf5;border-radius:12px;
+      display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;
+    }
+    .venue-info { flex:1; }
+    .venue-name { font-size:14px;font-weight:700;color:#1a1030; }
+    .venue-meta { font-size:11px;color:#7a6fa0;margin-top:3px; }
+    .venue-radio {
+      width:22px;height:22px;border-radius:50%;border:2px solid #d4c8f0;
+      display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s;
+    }
+    .venue-row.selected .venue-radio { border-color:#4b2d8f;background:#4b2d8f; }
+    .venue-row.selected .venue-radio::after { content:''; width:8px;height:8px;background:#fff;border-radius:50%; }
+
+    /* ===== STEP 4: INFO ===== */
+    .info-section-card {
+      background:#fff;border:1.5px solid #e5dff5;border-radius:16px;
+      padding:18px;margin-bottom:16px;
+    }
+    .info-section-hdr {
+      display:flex;align-items:center;gap:8px;margin-bottom:16px;
+    }
+    .info-section-hdr .ish-icon {
+      width:32px;height:32px;background:#e2daf5;border-radius:8px;
+      display:flex;align-items:center;justify-content:center;font-size:16px;
+    }
+    .info-section-hdr .ish-title { font-size:14px;font-weight:700;color:#1a1030; }
+    .info-input-row {
+      display:flex;align-items:center;gap:10px;background:#faf8ff;
+      border:1.5px solid #e5dff5;border-radius:12px;padding:12px 14px;margin-bottom:10px;
+    }
+    .info-input-row:focus-within { border-color:#4b2d8f; }
+    .ii-icon { font-size:16px;color:#b0a8cc;flex-shrink:0; }
+    .info-input-row input, .info-input-row select {
+      flex:1;border:none;outline:none;font-size:14px;font-family:'DM Sans',sans-serif;
+      color:#1a1030;background:transparent;
+    }
+    .info-input-row input::placeholder { color:#b0a8cc; }
+    .info-select-wrap { position:relative; }
+    .ii-lbl { font-size:10px;color:#7a6fa0;margin-bottom:3px;font-weight:600; }
+    .ii-select-icon { position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:12px;color:#7a6fa0;pointer-events:none; }
+
+    /* ===== STEP 5: PAYMENT ===== */
+    .booking-summary-card {
+      background:#fff;border:1.5px solid #e5dff5;border-radius:16px;padding:18px;margin-bottom:18px;
+    }
+    .bs-title { font-size:15px;font-weight:700;color:#1a1030;margin-bottom:14px; }
+    .bs-row {
+      display:flex;align-items:center;justify-content:space-between;
+      padding:7px 0;border-bottom:1px solid #f0ebfa;
+    }
+    .bs-row:last-of-type { border-bottom:none; }
+    .bs-left { display:flex;align-items:center;gap:8px;font-size:13px;color:#7a6fa0; }
+    .bs-val { font-size:13px;font-weight:600;color:#1a1030; }
+    .bs-divider { height:1px;background:#e5dff5;margin:10px 0; }
+    .bs-total-row { display:flex;justify-content:space-between;padding-top:4px; }
+    .bs-total-lbl { font-size:13px;color:#7a6fa0; }
+    .bs-total-val { font-size:16px;font-weight:700;color:#4b2d8f; }
+    .pay-option-lbl { font-size:14px;font-weight:700;color:#1a1030;margin-bottom:12px; }
+    .pay-options { display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px; }
+    .pay-opt {
+      background:#fff;border:1.5px solid #e5dff5;border-radius:14px;
+      padding:16px;text-align:center;cursor:pointer;transition:all .2s;
+    }
+    .pay-opt.active { border-color:#4b2d8f;background:#f3eefb; }
+    .pay-opt-icon { font-size:22px;margin-bottom:8px; }
+    .pay-opt-name { font-size:13px;font-weight:700;color:#1a1030; }
+    .pay-opt-amt { font-size:16px;font-weight:700;color:#4b2d8f;margin:4px 0; }
+    .pay-opt-sub { font-size:10px;color:#7a6fa0; }
+    .pay-method-lbl { font-size:14px;font-weight:700;color:#1a1030;margin-bottom:12px; }
+    .pay-methods { display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:18px; }
+    .pay-m {
+      background:#fff;border:1.5px solid #e5dff5;border-radius:12px;
+      padding:12px 6px;text-align:center;cursor:pointer;transition:all .2s;
+    }
+    .pay-m.active { border-color:#4b2d8f;background:#f3eefb; }
+    .pay-m-icon { font-size:20px;display:block;margin-bottom:5px; }
+    .pay-m-name { font-size:11px;font-weight:600;color:#7a6fa0; }
+    .pay-m.active .pay-m-name { color:#4b2d8f; }
+
+    /* ===== STEP 6: CONFIRMED ===== */
+    .confirm-wrap { text-align:center;padding:10px 0 20px; }
+    .confirm-check-outer {
+      width:80px;height:80px;background:#e2daf5;border-radius:50%;
+      display:flex;align-items:center;justify-content:center;margin:0 auto 18px;
+    }
+    .confirm-check-inner {
+      width:56px;height:56px;background:#4b2d8f;border-radius:50%;
+      display:flex;align-items:center;justify-content:center;font-size:26px;color:#fff;
+    }
+    .confirm-title { font-size:22px;font-weight:700;color:#1a1030;font-family:'Playfair Display',serif;margin-bottom:6px; }
+    .confirm-sub { font-size:13px;color:#7a6fa0;margin-bottom:22px; }
+    .ticket-card {
+      background:#fff;border:1.5px solid #e5dff5;border-radius:20px;
+      overflow:hidden;margin-bottom:20px;text-align:left;
+    }
+    .ticket-header {
+      background:#4b2d8f;padding:16px 18px;display:flex;align-items:center;gap:12px;
+    }
+    .ticket-hdr-emoji { font-size:28px; }
+    .ticket-hdr-title { font-size:17px;font-weight:700;color:#fff;font-family:'Playfair Display',serif; }
+    .ticket-hdr-sub { font-size:11px;color:rgba(255,255,255,.7);margin-top:2px; }
+    .ticket-qr {
+      background:#fff;padding:20px;display:flex;justify-content:center;border-bottom:1px dashed #e5dff5;
+    }
+    .ticket-details { padding:16px 18px; }
+    .ticket-row {
+      display:flex;justify-content:space-between;align-items:center;
+      padding:8px 0;border-bottom:1px solid #f5f0ff;
+    }
+    .ticket-row:last-child { border-bottom:none; }
+    .tr-label { font-size:12px;color:#7a6fa0; }
+    .tr-value { font-size:13px;font-weight:600;color:#1a1030; }
+    .tr-value.confirmed { color:#2e7d32;font-weight:700; }
+    .ticket-actions { display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:18px; }
+    .ticket-action-btn { flex:1;min-width:140px;background:#fff;border:1.5px solid #4b2d8f;color:#4b2d8f;padding:12px 14px;border-radius:14px;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s; }
+    .ticket-action-btn:hover { background:#4b2d8f;color:#fff; }
+    .ticket-action-btn.whatsapp { border-color:#25D366;color:#25D366; }
+    .ticket-action-btn.whatsapp:hover { background:#25D366; }
+
+    /* STICKY BOTTOM BTN */
+    .sticky-btn-wrap {
+      position:fixed;bottom:0;left:0;right:0;
+      background:linear-gradient(to top, #eeeaf8 60%, transparent);
+      padding:16px 16px 24px;
+    }
+    .sticky-btn {
+      background:#4b2d8f;color:#fff;border:none;border-radius:16px;
+      padding:16px;font-size:15px;font-weight:700;cursor:pointer;
+      font-family:'DM Sans',sans-serif;width:100%;transition:all .2s;
+      box-shadow:0 4px 18px rgba(75,45,143,.35);
+    }
+    .sticky-btn:hover { background:#3a2070;transform:translateY(-1px); }
+    .sticky-btn:disabled { background:#c8bde8;cursor:default;transform:none;box-shadow:none; }
+
+    @media(max-width:400px){
+      .type-grid{grid-template-columns:repeat(3,1fr)}
+      .pay-methods{grid-template-columns:repeat(2,1fr)}
+    }
+    /* DARK MODE */
+    body.dark-mode { background: #1a1030; }
+    body.dark-mode .step-shell { background: #1a1030; }
+    body.dark-mode .step-topbar { background: #2a1f4a; }
+    body.dark-mode .step-back-btn { background: #2a1f4a; color: #e8e0ff; }
+    body.dark-mode .step-title-row h1 { color: #e8e0ff; }
+    body.dark-mode .step-badge { background: #2a1f4a; border-color: #3a2d6a; color: #c4b5fd; }
+    body.dark-mode .bk-tabs { background: #2a1f4a; border-color: #3a2d6a; }
+    body.dark-mode .bk-tab { color: #7a6fa0; }
+    body.dark-mode .bk-tab.active { background: #6b4da0; color: #fff; }
+    body.dark-mode .type-card { background: #2a1f4a; border-color: #3a2d6a; }
+    body.dark-mode .type-card:hover { border-color: #6b4da0; }
+    body.dark-mode .type-name { color: #e8e0ff; }
+    body.dark-mode .step-card { background: #1a1030; }
+    body.dark-mode .sst-icon { background: #3a2d6a; }
+    body.dark-mode .sst-text { color: #e8e0ff; }
+    body.dark-mode .gps-btn { background: #2a1f4a; border-color: #3a2d6a; }
+    body.dark-mode .gps-btn:hover { border-color: #6b4da0; }
+    body.dark-mode .gps-icon { background: #3a2d6a; }
+    body.dark-mode .gps-texts .t1 { color: #e8e0ff; }
+    body.dark-mode .gps-texts .t2 { color: #9d8fc0; }
+    body.dark-mode .gps-arrow { color: #7a6fa0; }
+    body.dark-mode .city-section-lbl { color: #a0a0d0; }
+    body.dark-mode .city-chip { background: #2a1f4a; border-color: #3a2d6a; color: #e8e0ff; }
+    body.dark-mode .city-chip:hover { border-color: #6b4da0; background: #3a2d6a; }
+    body.dark-mode .city-chip.selected { background: #6b4da0; color: #fff; border-color: #6b4da0; }
+    body.dark-mode .city-search { background: #2a1f4a; border-color: #3a2d6a; }
+    body.dark-mode .city-search input { color: #e8e0ff; }
+    body.dark-mode .city-search input::placeholder { color: #7a6fa0; }
+    body.dark-mode .cal-wrap { background: #2a1f4a; }
+    body.dark-mode .cal-header { background: #6b4da0; }
+    body.dark-mode .cal-day { color: #e8e0ff; }
+    body.dark-mode .cal-day:hover { background: #3a2d6a; }
+    body.dark-mode .cal-day.today { border-color: #a0a0d0; color: #a0a0d0; }
+    body.dark-mode .cal-day.selected { background: #a0a0d0; color: #1a1030; }
+    body.dark-mode .cal-day.past { color: #4a3d7a; }
+    body.dark-mode .cal-day.booked { color: #f08080; background: #3a2d4a; }
+    body.dark-mode .cal-dow { color: #7a6fa0; }
+    body.dark-mode .cal-wk { color: #4a3d7a; }
+    body.dark-mode .cal-legend { border-top-color: #3a2d6a; }
+    body.dark-mode .cal-leg-item { color: #9d8fc0; }
+    body.dark-mode .pb-item:not(:last-child)::after { background: #3a2d6a; }
+    body.dark-mode .pb-item.done:not(:last-child)::after { background: #6b4da0; }
+    body.dark-mode .pb-dot { border-color: #3a2d6a; background: #2a1f4a; color: #7a6fa0; }
+    body.dark-mode .pb-item.active .pb-dot { border-color: #6b4da0; background: #2a1f4a; color: #a0a0d0; }
+    body.dark-mode .pb-item.done .pb-dot { background: #6b4da0; }
+    body.dark-mode .pb-lbl { color: #7a6fa0; }
+    body.dark-mode .pb-item.active .pb-lbl { color: #a0a0d0; }
+    body.dark-mode .num-input { background: #2a1f4a; border-color: #3a2d6a; color: #e8e0ff; }
+    body.dark-mode .confirm-check-outer { background: #3a2d6a; }
+    body.dark-mode .confirm-title { color: #e8e0ff; }
+    body.dark-mode .confirm-sub { color: #9d8fc0; }
+    body.dark-mode .ticket-card { background: #2a1f4a; border-color: #3a2d6a; }
+    body.dark-mode .ticket-header { background: #6b4da0; }
+    body.dark-mode .ticket-qr { background: #2a1f4a; border-color: #3a2d6a; }
+    body.dark-mode .ticket-details { background: #2a1f4a; }
+    body.dark-mode .ticket-row { border-color: #3a2d6a; }
+    body.dark-mode .tr-label { color: #9d8fc0; }
+    body.dark-mode .tr-value { color: #e8e0ff; }
+    body.dark-mode .ticket-action-btn { background: #2a1f4a; border-color: #6b4da0; color: #a0a0d0; }
+    body.dark-mode .ticket-action-btn:hover { background: #6b4da0; color: #fff; }
+    body.dark-mode .ticket-action-btn.whatsapp { border-color: #25D366; color: #25D366; }
+    body.dark-mode .sticky-btn-wrap { background: linear-gradient(to top, #1a1030 60%, transparent); }
+    body.dark-mode .pay-methods { grid-template-columns: repeat(3, 1fr); }
+    body.dark-mode .pay-m { background: #2a1f4a; border-color: #3a2d6a; }
+    body.dark-mode .pay-m:hover { border-color: #6b4da0; }
+    body.dark-mode .pay-m.active { border-color: #6b4da0; background: #3a2d6a; }
+    body.dark-mode .pay-m-name { color: #9d8fc0; }
+    body.dark-mode .pay-m.active .pay-m-name { color: #a0a0d0; }
+    body.dark-mode p { color: #c4b5fd; }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-brand"><span>◆</span> Eventora</div>
+    <div class="nav-right">
+      <button id="darkModeToggle" onclick="toggleDarkMode()" style="background:none;border:none;font-size:18px;cursor:pointer;padding:8px">☀️</button>
+      <span class="nav-user-pill" id="navUserPill"></span>
+    </div>
+  </nav>
+
+  <div class="page-wrap" id="mainWrap">
+    <!-- TABS -->
+    <div class="bk-tabs">
+      <button class="bk-tab active" id="tabE" onclick="switchTab('events')">🎉 Events</button>
+      <button class="bk-tab" id="tabS" onclick="switchTab('seminars')">🎓 Seminars</button>
+    </div>
+
+    <!-- EVENT PICKER -->
+    <div id="secEvents">
+      <div id="ePicker">
+        <p style="font-size:13px;color:#7a6fa0;margin-bottom:14px">Select the type of event you want to book</p>
+        <div class="type-grid">
+          <div class="type-card" onclick="startFlow('events','Birthday Party','🎂')"><div class="type-emoji">🎂</div><div class="type-name">Birthday Party</div></div>
+          <div class="type-card" onclick="startFlow('events','Marriage','💍')"><div class="type-emoji">💍</div><div class="type-name">Marriage</div></div>
+          <div class="type-card" onclick="startFlow('events','Shop Opening','🏪')"><div class="type-emoji">🏪</div><div class="type-name">Shop Opening</div></div>
+          <div class="type-card" onclick="startFlow('events','Concert','🎵')"><div class="type-emoji">🎵</div><div class="type-name">Concert</div></div>
+          <div class="type-card" onclick="startFlow('events','Corporate Event','💼')"><div class="type-emoji">💼</div><div class="type-name">Corporate Event</div></div>
+          <div class="type-card" onclick="startFlow('events','Baby Shower','👶')"><div class="type-emoji">👶</div><div class="type-name">Baby Shower</div></div>
+          <div class="type-card" onclick="startFlow('events','Engagement','💑')"><div class="type-emoji">💑</div><div class="type-name">Engagement</div></div>
+          <div class="type-card" onclick="startFlow('events','House Warming','🏠')"><div class="type-emoji">🏠</div><div class="type-name">House Warming</div></div>
+        </div>
+      </div>
+      <div id="eForm" style="display:none"></div>
+    </div>
+
+    <!-- SEMINAR PICKER -->
+    <div id="secSeminars" style="display:none">
+      <div id="sPicker">
+        <p style="font-size:13px;color:#7a6fa0;margin-bottom:14px">Select the type of seminar you want to register for</p>
+        <div class="type-grid">
+          <div class="type-card" onclick="startFlow('seminars','Medical','🏥')"><div class="type-emoji">🏥</div><div class="type-name">Medical</div></div>
+          <div class="type-card" onclick="startFlow('seminars','Coding & Tech','💻')"><div class="type-emoji">💻</div><div class="type-name">Coding & Tech</div></div>
+          <div class="type-card" onclick="startFlow('seminars','Business','📊')"><div class="type-emoji">📊</div><div class="type-name">Business</div></div>
+          <div class="type-card" onclick="startFlow('seminars','Finance','💰')"><div class="type-emoji">💰</div><div class="type-name">Finance</div></div>
+          <div class="type-card" onclick="startFlow('seminars','Leadership','🌟')"><div class="type-emoji">🌟</div><div class="type-name">Leadership</div></div>
+          <div class="type-card" onclick="startFlow('seminars','Design & UX','🎨')"><div class="type-emoji">🎨</div><div class="type-name">Design & UX</div></div>
+          <div class="type-card" onclick="startFlow('seminars','Marketing','📣')"><div class="type-emoji">📣</div><div class="type-name">Marketing</div></div>
+          <div class="type-card" onclick="startFlow('seminars','Science','🔬')"><div class="type-emoji">🔬</div><div class="type-name">Science</div></div>
+        </div>
+      </div>
+      <div id="sForm" style="display:none"></div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav" id="bottomNav">
+    <a class="bn-item" href="index.html"><span class="bn-icon">🏠</span>Home</a>
+    <a class="bn-item active" href="booking.html"><span class="bn-icon">📋</span>Booking</a>
+    <a class="bn-item" href="mybookings.html"><span class="bn-icon">🎟️</span>My Bookings</a>
+    <a class="bn-item" href="profile.html"><span class="bn-icon">👤</span>Profile</a>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/booking.js"></script>
+  <script>
+    // Dark Mode Functions
+    function loadDarkModePreference() {
+      const isDark = localStorage.getItem('pref_dark') === 'true';
+      document.body.classList.toggle('dark-mode', isDark);
+      updateDarkModeButton(isDark);
+    }
+    function toggleDarkMode() {
+      const isDark = document.body.classList.toggle('dark-mode');
+      localStorage.setItem('pref_dark', isDark);
+      updateDarkModeButton(isDark);
+    }
+    function updateDarkModeButton(isDark) {
+      const btn = document.getElementById('darkModeToggle');
+      if (btn) btn.textContent = isDark ? '🌙' : '☀️';
+    }
+    // Load dark mode preference on page load
+    document.addEventListener('DOMContentLoaded', loadDarkModePreference);
+  </script>
+  <script type="module">
+    import { auth, saveBookingToFirestore, onAuthChange } from './js/firebase-config.js';
+    // Sync current Firebase user to localStorage for booking.js compatibility
+    onAuthChange(async user => {
+      if (!user) { window.location.href = 'login.html'; return; }
+      localStorage.setItem('ev_fb_user', JSON.stringify({
+        uid: user.uid, name: user.displayName, email: user.email
+      }));
+    });
+    // Override saveBookings to also sync to Firestore
+    const _origSave = window.saveBookings;
+    window.__firebaseSaveBooking = async function(booking) {
+      try { await saveBookingToFirestore(booking); } catch(e) { console.warn('Firestore sync failed', e); }
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Home – Eventora</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet"/>
+  <style>
+    /* HEADER */
+    .db-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+    .db-left{display:flex;align-items:center;gap:12px}
+    .db-avatar{width:48px;height:48px;border-radius:50%;background:#4b2d8f;color:#fff;font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 14px rgba(75,45,143,0.3)}
+    .db-greet{font-size:12px;color:#7a6fa0}
+    .db-name{font-size:18px;font-weight:700;color:#1a1030;font-family:'Playfair Display',serif}
+    .db-right{display:flex;align-items:center;gap:10px}
+    .db-loc{display:flex;align-items:center;gap:5px;background:#fff;border:1px solid #e5dff5;border-radius:30px;padding:6px 12px;font-size:12px;font-weight:500}
+    /* NOTIF BUTTON */
+    .notif-btn{position:relative;width:42px;height:42px;background:#fff;border:1.5px solid #e5dff5;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;flex-shrink:0;transition:border-color .2s}
+    .notif-btn:hover{border-color:#4b2d8f}
+    .notif-dot{position:absolute;top:-5px;right:-5px;background:#4b2d8f;color:#fff;font-size:9px;font-weight:700;min-width:18px;height:18px;border-radius:9px;display:flex;align-items:center;justify-content:center;border:2px solid #f3eefb;padding:0 3px}
+    /* NOTIF PANEL */
+    .notif-overlay{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:400;display:none}
+    .notif-overlay.open{display:block}
+    .notif-panel{position:fixed;top:0;right:0;bottom:0;width:min(320px,92vw);background:#fff;z-index:401;transform:translateX(100%);transition:transform .3s;box-shadow:-4px 0 30px rgba(0,0,0,.12);overflow-y:auto}
+    .notif-panel.open{transform:translateX(0)}
+    /* SEARCH */
+    .search-row{display:flex;gap:10px;margin-bottom:16px}
+    .search-box{flex:1;display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid #e5dff5;border-radius:12px;padding:11px 14px;transition:border-color .2s}
+    .search-box:focus-within{border-color:#4b2d8f;box-shadow:0 0 0 3px rgba(75,45,143,0.08)}
+    .search-box input{flex:1;border:none;outline:none;font-size:13.5px;background:transparent;font-family:'DM Sans',sans-serif;color:#1a1030}
+    .search-box input::placeholder{color:#b0a8cc}
+    .search-clear{width:22px;height:22px;border-radius:50%;background:#e5dff5;border:none;cursor:pointer;font-size:11px;color:#4b2d8f;display:none;align-items:center;justify-content:center;flex-shrink:0}
+    .search-clear.show{display:flex}
+    /* STATS */
+    .stats-strip{display:flex;align-items:center;background:#fff;border:1px solid #e5dff5;border-radius:14px;padding:14px;margin-bottom:24px}
+    .stat-item{flex:1;display:flex;align-items:center;gap:8px;justify-content:center}
+    .stat-num{font-size:16px;font-weight:700;color:#1a1030}
+    .stat-lbl{font-size:10px;color:#7a6fa0}
+    .stat-div{width:1px;height:32px;background:#e5dff5}
+    .free-badge{font-size:8px;font-weight:800;background:#e8f5e9;color:#2e7d32;padding:2px 5px;border-radius:5px}
+    /* FEATURED */
+    .feat-track{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px;margin-bottom:10px}
+    .feat-track::-webkit-scrollbar{display:none}
+    .feat-card{min-width:260px;border-radius:18px;padding:20px 18px 16px;flex-shrink:0;position:relative;overflow:hidden;cursor:pointer;transition:transform .2s}
+    .feat-card:hover{transform:translateY(-3px)}
+    .feat-bg{position:absolute;inset:0;font-size:90px;display:flex;align-items:center;justify-content:center;opacity:.15;pointer-events:none}
+    .feat-top{display:flex;justify-content:space-between;margin-bottom:32px}
+    .feat-cat{background:rgba(255,255,255,.22);color:#fff;font-size:10px;font-weight:600;padding:4px 10px;border-radius:20px}
+    .feat-bm{width:28px;height:28px;background:rgba(255,255,255,.2);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px}
+    .feat-title{font-size:15px;font-weight:700;color:#fff;margin-bottom:10px;line-height:1.25;font-family:'Playfair Display',serif}
+    .feat-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .feat-mi{font-size:11px;color:rgba(255,255,255,.85)}
+    .feat-price{background:rgba(255,255,255,.2);color:#fff;font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;margin-left:auto}
+    .dots{display:flex;gap:6px;justify-content:center;margin-bottom:22px}
+    .dot{width:7px;height:7px;border-radius:50%;background:#c8bde8;cursor:pointer;transition:all .25s}
+    .dot.active{width:20px;border-radius:4px;background:#4b2d8f}
+    /* CATEGORIES */
+    .cat-pills{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px;margin-bottom:22px}
+    .cat-pills::-webkit-scrollbar{display:none}
+    .cat-pill{flex-shrink:0;padding:8px 16px;border-radius:30px;border:1.5px solid #e5dff5;background:#fff;color:#4b2d8f;font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif}
+    .cat-pill.active{background:#4b2d8f;color:#fff;border-color:#4b2d8f}
+    /* EVENT CARDS */
+    .events-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .ev-card{background:#fff;border:1.5px solid #e5dff5;border-radius:16px;overflow:hidden;cursor:pointer;transition:all .2s}
+    .ev-card:hover{transform:translateY(-4px);box-shadow:0 8px 24px rgba(75,45,143,0.13);border-color:#b39ddb}
+    .ev-img{height:90px;display:flex;align-items:center;justify-content:center;font-size:36px;position:relative}
+    .ev-cat{position:absolute;top:8px;left:8px;font-size:9px;font-weight:700;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.88);color:#4b2d8f}
+    .ev-body{padding:10px 12px 12px}
+    .ev-title{font-size:13px;font-weight:700;color:#1a1030;margin-bottom:5px;line-height:1.3;font-family:'Playfair Display',serif}
+    .ev-meta{font-size:10px;color:#7a6fa0;margin-bottom:8px}
+    .ev-foot{display:flex;align-items:center;justify-content:space-between}
+    .ev-price{font-size:13px;font-weight:700;color:#4b2d8f}
+    .ev-price.free{color:#2e7d32}
+    .ev-btn{padding:5px 12px;background:#4b2d8f;color:#fff;border-radius:8px;font-size:10px;font-weight:600;border:none;cursor:pointer;font-family:'DM Sans',sans-serif}
+    .no-results{color:#7a6fa0;font-size:13px;text-align:center;padding:32px;grid-column:1/-1;line-height:1.6}
+    .ev-seats-bar{height:3px;background:#e5dff5;border-radius:2px;margin:6px 0 2px}
+    .ev-seats-fill{height:100%;background:#4b2d8f;border-radius:2px;transition:width .3s}
+    .ev-seats-lbl{font-size:10px;color:#7a6fa0;margin-bottom:6px}
+    @media(max-width:400px){.events-grid{grid-template-columns:1fr}}
+    /* DARK MODE */
+    body.dark-mode .db-header { color: #e8e0ff; }
+    body.dark-mode .db-greet { color: #7a6fa0; }
+    body.dark-mode .db-name { color: #e8e0ff; }
+    body.dark-mode .db-loc { background: #2a1f4a; border-color: #3a2d6a; color: #c4b5fd; }
+    body.dark-mode .notif-btn { background: #2a1f4a; border-color: #3a2d6a; }
+    body.dark-mode .search-box { background: #2a1f4a; border-color: #3a2d6a; }
+    body.dark-mode .search-box input { color: #e8e0ff; }
+    body.dark-mode .search-box input::placeholder { color: #7a6fa0; }
+    body.dark-mode .search-clear { background: #3a2d6a; color: #c4b5fd; }
+    body.dark-mode .stats-strip { background: #2a1f4a; border-color: #3a2d6a; }
+    body.dark-mode .stat-num { color: #e8e0ff; }
+    body.dark-mode .stat-lbl { color: #9d8fc0; }
+    body.dark-mode .stat-div { background: #3a2d6a; }
+    body.dark-mode .free-badge { background: #1a3d2a; color: #4ade80; }
+    body.dark-mode .feat-card { background: linear-gradient(135deg, #2a1f4a, #3a2d6a); }
+    body.dark-mode .feat-track { color: #e8e0ff; }
+    body.dark-mode .dot { background: #4a3d7a; }
+    body.dark-mode .dot.active { background: #a0a0d0; }
+    body.dark-mode .cat-pill { background: #2a1f4a; border-color: #3a2d6a; color: #c4b5fd; }
+    body.dark-mode .cat-pill.active { background: #6b4da0; color: #fff; border-color: #6b4da0; }
+    body.dark-mode .ev-card { background: #2a1f4a; border-color: #3a2d6a; }
+    body.dark-mode .ev-card:hover { border-color: #6b4da0; }
+    body.dark-mode .ev-title { color: #e8e0ff; }
+    body.dark-mode .ev-meta { color: #9d8fc0; }
+    body.dark-mode .ev-price { color: #a0a0d0; }
+    body.dark-mode .ev-price.free { color: #4ade80; }
+    body.dark-mode .ev-cat { background: #1a1030; color: #a0a0d0; }
+    body.dark-mode .notif-overlay { background: rgba(0,0,0,.7); }
+    body.dark-mode .notif-panel { background: #2a1f4a; }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-brand"><span>◆</span> Eventora</div>
+    <div class="nav-right">
+      <button id="darkModeToggle" onclick="toggleDarkMode()" style="background:none;border:none;font-size:18px;cursor:pointer;padding:8px">☀️</button>
+      <span class="nav-user-pill" id="navUserPill"></span>
+    </div>
+  </nav>
+
+  <div class="page-wrap">
+    <!-- HEADER -->
+    <div class="db-header">
+      <div class="db-left">
+        <div class="db-avatar" id="dbAvatar">U</div>
+        <div>
+          <div class="db-greet" id="dbGreet">Good Morning ☀️</div>
+          <div class="db-name" id="dbName">Guest</div>
+        </div>
+      </div>
+      <div class="db-right">
+        <div class="db-loc">📍 India ⌄</div>
+        <div class="notif-btn" id="notifBtn" onclick="toggleNotif()">
+          🔔
+          <span class="notif-dot" id="notifDot" style="display:none">0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SEARCH -->
+    <div class="search-row">
+      <div class="search-box">
+        <span style="font-size:16px;color:#b0a8cc">🔍</span>
+        <input type="text" placeholder="Search events, city, category..." id="searchInput" oninput="doSearch(this.value)" autocomplete="off"/>
+        <button class="search-clear" id="searchClear" onclick="clearSearch()">✕</button>
+      </div>
+    </div>
+
+    <!-- STATS -->
+    <div class="stats-strip" id="statsStrip">
+      <!-- populated by renderStats() in home.js -->
+    </div>
+
+    <!-- FEATURED -->
+    <div class="section-header"><span class="section-title">✨ Featured</span><a class="see-all" href="booking.html">See All</a></div>
+    <div class="feat-track" id="featTrack"></div>
+    <div class="dots" id="featDots"></div>
+
+    <!-- CATEGORIES -->
+    <div class="section-header"><span class="section-title">Categories</span></div>
+    <div class="cat-pills">
+      <button class="cat-pill active" data-cat="all" onclick="selCat(this)">⊞ All</button>
+      <button class="cat-pill" data-cat="Seminar" onclick="selCat(this)">🎓 Seminar</button>
+      <button class="cat-pill" data-cat="Workshop" onclick="selCat(this)">✏️ Workshop</button>
+      <button class="cat-pill" data-cat="Conference" onclick="selCat(this)">📋 Conference</button>
+      <button class="cat-pill" data-cat="Webinar" onclick="selCat(this)">💻 Webinar</button>
+      <button class="cat-pill" data-cat="Free" onclick="selCat(this)">🆓 Free</button>
+    </div>
+
+    <!-- ALL EVENTS -->
+    <div class="section-header">
+      <span class="section-title" id="gridTitle">🔥 All Events</span>
+    </div>
+    <div class="events-grid" id="eventsGrid"></div>
+  </div>
+
+  <!-- NOTIFICATION OVERLAY + PANEL -->
+  <div class="notif-overlay" id="notifOverlay" onclick="closeNotif()"></div>
+  <div class="notif-panel" id="notifPanel"></div>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <a class="bn-item active" href="index.html"><span class="bn-icon">🏠</span>Home</a>
+    <a class="bn-item" href="booking.html"><span class="bn-icon">📋</span>Booking</a>
+    <a class="bn-item" href="mybookings.html"><span class="bn-icon">🎟️</span>My Bookings</a>
+    <a class="bn-item" href="profile.html"><span class="bn-icon">👤</span>Profile</a>
+  </nav>
+
+  <script src="js/auth.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/home.js"></script>
+  <script>
+    // Dark Mode Functions
+    function loadDarkModePreference() {
+      const isDark = localStorage.getItem('pref_dark') === 'true';
+      document.body.classList.toggle('dark-mode', isDark);
+      updateDarkModeButton(isDark);
+    }
+    function toggleDarkMode() {
+      const isDark = document.body.classList.toggle('dark-mode');
+      localStorage.setItem('pref_dark', isDark);
+      updateDarkModeButton(isDark);
+    }
+    function updateDarkModeButton(isDark) {
+      const btn = document.getElementById('darkModeToggle');
+      if (btn) btn.textContent = isDark ? '🌙' : '☀️';
+    }
+    // Load dark mode preference on page load
+    document.addEventListener('DOMContentLoaded', loadDarkModePreference);
+  </script>
+  <script type="module">
+    import { auth, onAuthChange } from './js/firebase-config.js';
+    onAuthChange(user => {
+      if (!user) { window.location.href = 'login.html'; return; }
+      localStorage.setItem('ev_fb_user', JSON.stringify({
+        uid: user.uid, name: user.displayName, email: user.email
+      }));
+      // Update UI with Firebase user
+      const n = document.getElementById('dbName');
+      const av = document.getElementById('dbAvatar');
+      const np = document.getElementById('navUserPill');
+      if(n) n.textContent = user.displayName || 'User';
+      if(av) av.textContent = (user.displayName||'U').charAt(0).toUpperCase();
+      if(np) np.textContent = '👤 ' + (user.displayName||'User').split(' ')[0];
+    });
+  </script>
+</body>
+</html>

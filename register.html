@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Register – Eventora</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet"/>
+  <style>
+    body{background:linear-gradient(160deg,#f3eefb 0%,#fff 60%);}
+    .auth-wrap{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:32px 24px;}
+    .auth-logo{font-size:28px;font-weight:700;color:#4b2d8f;margin-bottom:8px;font-family:'Playfair Display',serif;}
+    .auth-title{font-size:22px;font-weight:700;color:#1a1030;margin-bottom:6px;font-family:'Playfair Display',serif;}
+    .auth-sub{font-size:13px;color:#7a6fa0;margin-bottom:32px;}
+    .auth-field{margin-bottom:14px;}
+    .auth-label{font-size:12px;font-weight:600;color:#4b2d8f;margin-bottom:6px;display:block;}
+    .auth-input{width:100%;padding:13px 16px;border:1.5px solid #e5dff5;border-radius:12px;font-size:14px;font-family:'DM Sans',sans-serif;color:#1a1030;background:#fff;outline:none;box-sizing:border-box;transition:border-color .2s;}
+    .auth-input:focus{border-color:#4b2d8f;box-shadow:0 0 0 3px rgba(75,45,143,0.08);}
+    .auth-btn{width:100%;padding:14px;background:#4b2d8f;color:#fff;border:none;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;margin-top:8px;transition:background .2s;}
+    .auth-btn:hover{background:#3a2070;}
+    .auth-btn:disabled{background:#b39ddb;cursor:not-allowed;}
+    .auth-link{text-align:center;margin-top:20px;font-size:13px;color:#7a6fa0;}
+    .auth-link a{color:#4b2d8f;font-weight:600;text-decoration:none;}
+    .auth-err{background:#ffeaea;color:#e53935;font-size:12px;padding:10px 14px;border-radius:10px;margin-bottom:14px;display:none;border:1px solid #ffcdd2;}
+    .auth-err.show{display:block;}
+    .auth-loading{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;vertical-align:middle;margin-right:6px;}
+    @keyframes spin{to{transform:rotate(360deg)}}
+  </style>
+</head>
+<body>
+<div class="auth-wrap">
+  <div class="auth-logo">◆ Eventora</div>
+  <div class="auth-title">Create Account 🎉</div>
+  <div class="auth-sub">Join Eventora today — it's free!</div>
+
+  <div class="auth-err" id="authErr"></div>
+
+  <div class="auth-field">
+    <label class="auth-label">Full Name</label>
+    <input class="auth-input" type="text" id="name" placeholder="Your full name"/>
+  </div>
+  <div class="auth-field">
+    <label class="auth-label">Email Address</label>
+    <input class="auth-input" type="email" id="email" placeholder="you@example.com"/>
+  </div>
+  <div class="auth-field">
+    <label class="auth-label">Phone Number</label>
+    <input class="auth-input" type="tel" id="phone" placeholder="+91 XXXXX XXXXX"/>
+  </div>
+  <div class="auth-field">
+    <label class="auth-label">Password</label>
+    <input class="auth-input" type="password" id="password" placeholder="Min 6 characters"/>
+  </div>
+
+  <button class="auth-btn" id="regBtn" onclick="doRegister()">Create Account</button>
+
+  <div class="auth-link">Already have an account? <a href="login.html">Login</a></div>
+</div>
+
+<script type="module">
+  import { registerUser, onAuthChange } from './js/firebase-config.js';
+
+  onAuthChange(user => {
+    if (user) window.location.href = 'index.html';
+  });
+
+  window.doRegister = async function() {
+    const name = document.getElementById('name').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const phone = document.getElementById('phone').value.trim();
+    const password = document.getElementById('password').value;
+    const btn = document.getElementById('regBtn');
+    const err = document.getElementById('authErr');
+    err.classList.remove('show');
+
+    if (!name || !email || !password) { showErr('Please fill in all required fields'); return; }
+    if (password.length < 6) { showErr('Password must be at least 6 characters'); return; }
+
+    btn.disabled = true;
+    btn.innerHTML = '<span class="auth-loading"></span>Creating account...';
+    try {
+      await registerUser(name, email, password, phone);
+      window.location.href = 'index.html';
+    } catch(e) {
+      let msg = 'Registration failed. Please try again.';
+      if (e.code === 'auth/email-already-in-use') msg = 'This email is already registered.';
+      if (e.code === 'auth/invalid-email') msg = 'Please enter a valid email address.';
+      showErr(msg);
+      btn.disabled = false;
+      btn.textContent = 'Create Account';
+    }
+  };
+
+  function showErr(msg) {
+    const err = document.getElementById('authErr');
+    err.textContent = msg;
+    err.classList.add('show');
+  }
+</script>
+</body>
+</html>
